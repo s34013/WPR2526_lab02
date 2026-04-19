@@ -9,7 +9,6 @@ $errors      = [];
 $message     = '';
 $messageType = '';
 
-// ── Etap 3: usunięcie pojedynczego zadania ────────────────────────────────────
 if (isset($_POST['delete'])) {
     $idx = (int) ($_POST['delete_index'] ?? -1);
     if (isset($_SESSION['tasks'][$idx])) {
@@ -19,14 +18,12 @@ if (isset($_POST['delete'])) {
     }
 }
 
-// ── Etap 3: wyczyszczenie całej listy ────────────────────────────────────────
 if (isset($_POST['clear_all'])) {
     $_SESSION['tasks'] = [];
     $message     = 'Lista zadań została wyczyszczona.';
     $messageType = 'info';
 }
 
-// ── Etap 1 + 2: dodanie nowego zadania ───────────────────────────────────────
 if (isset($_POST['submit'])) {
     $title    = trim($_POST['title']    ?? '');
     $category = $_POST['category']      ?? '';
@@ -39,7 +36,6 @@ if (isset($_POST['submit'])) {
     $person   = trim($_POST['person']   ?? '');
     $resources = isset($_POST['resources']) ? (array) $_POST['resources'] : [];
 
-    // Etap 2: walidacja
     if ($title === '') {
         $errors[] = 'Tytuł zadania jest wymagany.';
     }
@@ -68,14 +64,12 @@ if (isset($_POST['submit'])) {
         ];
         $message     = "Zadanie '" . htmlspecialchars($title) . "' zostało dodane.";
         $messageType = 'success';
-        // Wyczyść POST żeby sticky form nie wyświetlał starych wartości po sukcesie
         $_POST = [];
     } else {
         $messageType = 'error';
     }
 }
 
-// ── Etap 4: obliczanie statystyk ─────────────────────────────────────────────
 $stats = ['total' => count($_SESSION['tasks']), 'priority' => [], 'status' => []];
 foreach ($_SESSION['tasks'] as $t) {
     $p = $t['priority'] ?: 'Brak';
@@ -84,7 +78,6 @@ foreach ($_SESSION['tasks'] as $t) {
     $stats['status'][$s]   = ($stats['status'][$s]   ?? 0) + 1;
 }
 
-// Pomocnicza funkcja: wartość z $_POST (dla sticky form)
 function old(string $key, string $default = ''): string {
     return htmlspecialchars($_POST[$key] ?? $default);
 }
@@ -130,7 +123,6 @@ function oldChecked(string $key, string $value): string {
         }
         .card h2 { font-size: 1.15rem; margin-bottom: 20px; color: #2c3e50; }
 
-        /* Alerty */
         .alert {
             border-left: 4px solid;
             padding: 12px 16px;
@@ -143,7 +135,6 @@ function oldChecked(string $key, string $value): string {
         .alert-success { border-color: #27ae60; background: #eafaf1; color: #1e8449; }
         .alert-info    { border-color: #3498db; background: #ebf5fb; color: #1a6fa8; }
 
-        /* Grid formularza */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -175,11 +166,9 @@ function oldChecked(string $key, string $value): string {
         }
         textarea { resize: vertical; min-height: 90px; }
 
-        /* Checkboxy */
         .checkboxes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
         .checkboxes label { font-weight: normal; display: flex; align-items: center; gap: 5px; }
 
-        /* Przyciski */
         .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
         button {
             padding: 10px 22px;
@@ -196,7 +185,6 @@ function oldChecked(string $key, string $value): string {
         .btn-outline { background: transparent; border: 1px solid #e74c3c; color: #e74c3c;
                        padding: 7px 16px; font-size: .88rem; }
 
-        /* Etap 4: Panel statystyk */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -221,7 +209,6 @@ function oldChecked(string $key, string $value): string {
         .dot-blue   { background: #3498db; }
         .dot-gray   { background: #95a5a6; }
 
-        /* Tabela zadań */
         .table-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 
         .task-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
@@ -245,7 +232,6 @@ function oldChecked(string $key, string $value): string {
 
         footer { text-align: center; margin-top: 32px; font-size: .8rem; color: #aaa; }
 
-        /* RWD */
         @media (max-width: 600px) {
             .form-grid, .stats-grid { grid-template-columns: 1fr; }
             .full-width { grid-column: 1; }
@@ -263,7 +249,6 @@ function oldChecked(string $key, string $value): string {
 
 <main>
 
-    <!-- FORMULARZ ─────────────────────────────────────────────────────────── -->
     <div class="card">
         <h2>Dodaj nowe zadanie</h2>
 
@@ -377,7 +362,6 @@ function oldChecked(string $key, string $value): string {
         </form>
     </div>
 
-    <!-- ETAP 4: PANEL STATYSTYK ───────────────────────────────────────────── -->
     <div class="stats-grid">
 
         <div class="stat-card">
@@ -400,7 +384,7 @@ function oldChecked(string $key, string $value): string {
         <div class="stat-card">
             <div class="stat-label">Według statusu</div>
             <div class="stat-rows">
-                <?php foreach (['Nowe' => 'dot-blue', 'W toku' => 'dot-yellow', 'Zakończone' => 'dot-green'] as $s => $cls): ?>
+                <?php foreach (['Nowe' => 'dot-blue', 'W toku' => 'dot-yellow', 'Zakończone' => 'dot-green', 'Brak' => 'dot-gray'] as $s => $cls): ?>
                     <span>
                         <span><span class="dot <?= $cls ?>"></span><?= $s ?></span>
                         <strong><?= $stats['status'][$s] ?? 0 ?></strong>
@@ -411,7 +395,6 @@ function oldChecked(string $key, string $value): string {
 
     </div>
 
-    <!-- LISTA ZADAŃ ──────────────────────────────────────────────────────── -->
     <div class="card">
         <h2>Lista zadań (<?= $stats['total'] ?>)</h2>
 
@@ -450,10 +433,10 @@ function oldChecked(string $key, string $value): string {
                 <tbody>
                     <?php foreach ($_SESSION['tasks'] as $i => $task): ?>
                         <?php
-                            $badgeClass = match(strtolower($task['priority'])) {
-                                'wysoki' => 'badge-wysoki',
-                                'średni' => 'badge-sredni',
-                                'niski'  => 'badge-niski',
+                            $badgeClass = match ($task['priority']) {
+                                'Wysoki' => 'badge-wysoki',
+                                'Średni' => 'badge-sredni',
+                                'Niski'  => 'badge-niski',
                                 default  => '',
                             };
                         ?>
@@ -466,7 +449,7 @@ function oldChecked(string $key, string $value): string {
                                     <?= htmlspecialchars($task['priority']) ?>
                                 </span>
                             </td>
-                            <td><?= htmlspecialchars($task['status']) ?></td>
+                            <td><?= htmlspecialchars($task['status'] ?: 'Brak') ?></td>
                             <td><?= htmlspecialchars($task['due_date']) ?></td>
                             <td><?= htmlspecialchars($task['time']) ?></td>
                             <td><?= htmlspecialchars($task['person']) ?></td>
